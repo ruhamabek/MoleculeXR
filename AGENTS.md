@@ -35,37 +35,54 @@ types/
 
 ### Key Types
 ```ts
-// types/molecule.ts
-type Molecule = {
-  id: string
-  name: string
-  formula: string
-  category: 'organic' | 'inorganic' | 'biological'
-  description: string
-  funFact: string
-  modelUrl: string
-  thumbnailUrl: string
-  atoms: Atom[]
+// types/molecule.ts — single source of truth. types/molecule.ts wins over any doc snippet.
+export type ElementInfo = {
+	symbol: string
+	name: string
+	atomicNumber: number
+	atomicMass: number
+	electronConfiguration: string
+	cpkColor: string
+	description: string
 }
 
-type Atom = {
-  element: string
-  label: string
-  position: [number, number, number]
-  color: string
-  radius: number
-  properties: Record<string, string>
+export type Atom = {
+	// Element symbol, e.g. "H", "C", "O" — used to look up ElementInfo in data/elements.ts
+	element: string
+	label?: string
+	position?: [number, number, number]
+	color?: string
+	radius?: number
+}
+
+export type MoleculeCategory = 'organic' | 'inorganic' | 'biological'
+
+export type Molecule = {
+	id: string
+	name: string
+	formula: string
+	category: MoleculeCategory
+	description?: string  // optional — filled in by Issue #11 (Eden)
+	funFact?: string      // optional — filled in by Issue #11 (Eden)
+	modelUrl: string
+	thumbnailUrl: string
+	atoms?: Atom[]        // optional — populated when atom-level data is available
 }
 ```
+
+Element property data lives in `data/elements.ts` (typed `Record<string, ElementInfo>`,
+keyed by element symbol, with a `getElement(symbol)` helper). Do not embed element
+properties inside `Molecule.atoms` — always look them up by symbol.
 
 ### Path Aliases
 Use `@/components`, `@/types`, `@/data` — configured in `tsconfig.json`.
 
 ### Shared Data Files — Ownership
 These files have a single owner. Do not edit them without coordinating with the owner first:
-- `data/molecules.ts` — owned by Hayat
+- `data/molecules.ts` — owned by Hayat (Issue #11 content edits by Eden require Hayat's review on the PR)
+- `data/elements.ts` — structure owned by Ruhama, content owned by Eden (Issue #11)
 - `types/molecule.ts` — owned by Ruhama
-- `tailwind.config.ts` — owned by Gelila
+- `app/globals.css` — owned by Gelila (Tailwind v4 tokens live here, not in a config file)
 - `app/layout.tsx` — owned by Ruhama
 
 ### AR Notes
@@ -118,7 +135,7 @@ When writing code for MoleculeXR, follow these rules without exception.
 - Use Tailwind classes only — no inline `style` props unless a value is dynamic and cannot be expressed as a class
 - Dark mode is the default — do not add a light mode toggle unless explicitly asked
 - All interactive elements need a visible focus ring — use `focus-visible:ring-2` or equivalent
-- Follow the color tokens defined in `tailwind.config.ts` — do not introduce raw hex values
+- Follow the color tokens defined in `app/globals.css` (`@theme` block) — do not introduce raw hex values
 
 ### Git & Branching
 - Never suggest committing directly to `main`
@@ -127,7 +144,7 @@ When writing code for MoleculeXR, follow these rules without exception.
 - Before opening a PR, suggest running `npm run lint` and `npm run build` locally
 
 ### Shared File Edits
-If a task requires editing a file owned by another team member (`data/molecules.ts`, `types/molecule.ts`, `tailwind.config.ts`, `app/layout.tsx`), flag it explicitly and suggest the person coordinate with the owner rather than editing it directly.
+If a task requires editing a file owned by another team member (`data/molecules.ts`, `data/elements.ts`, `types/molecule.ts`, `app/globals.css`, `app/layout.tsx`), flag it explicitly and suggest the person coordinate with the owner rather than editing it directly.
 
 ### Testing
 - Component tests use Vitest + React Testing Library
