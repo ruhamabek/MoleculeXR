@@ -62,8 +62,10 @@ These files have a single owner. Message the owner before editing:
 | File | Owner |
 |---|---|
 | `data/molecules.ts` | Hayat |
+| `data/elements.ts` | Ruhama (structure) · Eden (content) |
 | `types/molecule.ts` | Ruhama |
-| `tailwind.config.ts` | Gelila |
+| `app/globals.css` | Gelila (Tailwind v4 tokens live here) |
+| `app/layout.tsx` | Ruhama |
 | `app/layout.tsx` | Ruhama |
 
 ## localStorage Keys

@@ -99,10 +99,10 @@ A PR with 30 changed files is hard to review and almost impossible to merge clea
 
 ### 4. Editing shared files without telling anyone
 The files most likely to cause conflicts are:
-- `data/molecules.ts` — Hayat owns this, everyone else reads it
+- `data/molecules.ts` — Hayat owns this; Eden (Issue #11) adds description and funFact fields via a PR that Hayat reviews
 - `types/molecule.ts` — Ruhama owns this, changes affect everyone
 - `app/page.tsx` and `app/layout.tsx` — coordinate before touching
-- `tailwind.config.ts` — Gelila owns this
+- `app/globals.css` — Gelila owns this (Tailwind v4 design tokens; there is no `tailwind.config.ts`)
 
 If you need a change to a file you don't own, message the owner first. Don't just edit it and open a PR.
 
