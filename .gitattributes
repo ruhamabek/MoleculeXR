@@ -1,0 +1,11 @@
+# Normalize text files to LF so Biome formatting stays consistent across Windows/macOS/Linux
+* text=auto eol=lf
+
+# Binary assets
+*.glb binary
+*.gltf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
