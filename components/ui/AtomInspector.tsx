@@ -62,12 +62,16 @@ export function parseAtomSymbol(meshName: string | null): string | null {
   return match ? match[1] : null;
 }
 
+export type InspectorMolecule = Pick<
+  Molecule,
+  "id" | "name" | "formula" | "category" | "description" | "atoms"
+> & {
+  atomCount?: number;
+};
+
 export type AtomInspectorProps = {
   selectedAtom: string | null;
-  molecule?: Pick<
-    Molecule,
-    "id" | "name" | "formula" | "category" | "description" | "atoms"
-  >;
+  molecule?: InspectorMolecule;
   onClear?: () => void;
   onClose?: () => void;
   className?: string;
@@ -205,11 +209,14 @@ export default function AtomInspector({
               <span className="font-mono font-medium text-cyan-300">
                 {molecule.formula}
               </span>
-              {molecule.atoms && molecule.atoms.length > 0 && (
-                <span className="text-slate-400 tabular-nums">
-                  · {molecule.atoms.length} atoms
-                </span>
-              )}
+              {(() => {
+                const count = molecule.atomCount ?? molecule.atoms?.length ?? 0;
+                return count > 0 ? (
+                  <span className="text-slate-400 tabular-nums">
+                    · {count} atoms
+                  </span>
+                ) : null;
+              })()}
             </div>
 
             {molecule.description && (
