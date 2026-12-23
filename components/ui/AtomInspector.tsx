@@ -161,23 +161,10 @@ export default function AtomInspector({
         </div>
       )}
 
-      {/* Mobile backdrop while bottom sheet is open */}
-      <button
-        type="button"
-        aria-label="Dismiss atom inspector"
-        onClick={handleDismiss}
-        tabIndex={isSheetOpen ? 0 : -1}
-        className={`fixed inset-0 z-20 bg-slate-950/60 backdrop-blur-[2px] transition-opacity duration-300 md:hidden ${
-          isSheetOpen
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0"
-        }`}
-      />
-
       <aside
         aria-label="Atom inspector"
         aria-live="polite"
-        className={`fixed inset-x-0 bottom-0 z-30 max-h-[80vh] w-full overflow-y-auto rounded-t-2xl border border-white/15 bg-slate-900/95 p-4 pb-6 text-slate-100 shadow-2xl backdrop-blur transition-transform duration-300 ease-out md:sticky md:inset-auto md:top-6 md:z-auto md:max-h-none md:w-[280px] md:shrink-0 md:translate-y-0 md:pointer-events-auto md:overflow-visible md:rounded-2xl md:border-white/10 md:bg-slate-900/85 md:p-4 md:shadow-xl ${
+        className={`fixed inset-x-0 bottom-0 z-30 max-h-[50vh] w-full overflow-y-auto rounded-t-2xl border border-white/15 bg-slate-900/95 p-4 pb-6 text-slate-100 shadow-2xl backdrop-blur transition-transform duration-300 ease-out md:sticky md:inset-auto md:top-6 md:z-auto md:max-h-none md:w-[280px] md:shrink-0 md:translate-y-0 md:pointer-events-auto md:overflow-visible md:rounded-2xl md:border-white/10 md:bg-slate-900/85 md:p-4 md:shadow-xl ${
           isSheetOpen
             ? "pointer-events-auto translate-y-0"
             : "pointer-events-none translate-y-full"
