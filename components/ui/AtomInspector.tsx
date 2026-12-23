@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import { getElement } from "@/data/elements";
 import type { ElementInfo, Molecule, MoleculeCategory } from "@/types/molecule";
 
@@ -68,6 +69,7 @@ export type AtomInspectorProps = {
     "id" | "name" | "formula" | "category" | "description" | "atoms"
   >;
   onClear?: () => void;
+  onClose?: () => void;
   className?: string;
 };
 
@@ -85,9 +87,49 @@ export default function AtomInspector({
   selectedAtom,
   molecule,
   onClear,
+  onClose,
   className = "",
 }: AtomInspectorProps) {
-  const element = resolveSelectedElement(selectedAtom);
+  const [prevSelectedAtom, setPrevSelectedAtom] = useState<string | null>(
+    selectedAtom,
+  );
+  const [dismissedAtom, setDismissedAtom] = useState<string | null>(null);
+
+  if (selectedAtom !== prevSelectedAtom) {
+    setPrevSelectedAtom(selectedAtom);
+    setDismissedAtom(null);
+  }
+
+  const effectiveAtom =
+    selectedAtom && selectedAtom !== dismissedAtom ? selectedAtom : null;
+  const element = resolveSelectedElement(effectiveAtom);
+  const isSheetOpen = Boolean(element);
+
+  const handleDismiss = useCallback(() => {
+    if (onClear) {
+      onClear();
+    } else if (onClose) {
+      onClose();
+    } else {
+      setDismissedAtom(selectedAtom);
+    }
+  }, [onClear, onClose, selectedAtom]);
+
+  useEffect(() => {
+    if (!isSheetOpen) {
+      return;
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        handleDismiss();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleDismiss, isSheetOpen]);
+
   const educationalDescription = element
     ? element.description.trim() ||
       ELEMENT_DESCRIPTIONS[element.symbol] ||
@@ -95,74 +137,116 @@ export default function AtomInspector({
     : null;
 
   return (
-    <aside
-      aria-label="Atom inspector"
-      aria-live="polite"
-      className={`w-full rounded-2xl border border-white/10 bg-slate-900/85 p-4 text-slate-100 shadow-xl backdrop-blur md:sticky md:top-6 md:w-[280px] md:shrink-0 ${className}`.trim()}
-    >
-      {molecule && (
-        <div className="mb-4 border-b border-white/10 pb-3.5">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                Molecule
-              </p>
-              <h2 className="mt-0.5 truncate text-base font-semibold text-slate-100">
-                {molecule.name}
-              </h2>
-            </div>
-            <span className="shrink-0 rounded-full border border-white/10 bg-slate-800/90 px-2 py-0.5 text-[11px] font-medium text-slate-300">
-              {CATEGORY_LABELS[molecule.category]}
-            </span>
+    <>
+      {/* Mobile placeholder shown below the canvas before an atom is selected */}
+      {!isSheetOpen && (
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-slate-900/75 px-4 py-3 text-slate-200 md:hidden">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-slate-100">
+              Select an atom to inspect
+            </p>
+            <p className="mt-0.5 text-xs text-slate-400">
+              Tap any atom sphere in the 3D viewer to open its details.
+            </p>
           </div>
-
-          <div className="mt-1.5 flex items-center gap-2 text-xs">
-            <span className="font-mono font-medium text-cyan-300">
+          {molecule && (
+            <span className="shrink-0 rounded-full border border-white/10 bg-slate-800 px-2.5 py-1 font-mono text-xs text-cyan-300">
               {molecule.formula}
             </span>
-            {molecule.atoms && molecule.atoms.length > 0 && (
-              <span className="text-slate-400 tabular-nums">
-                · {molecule.atoms.length} atoms
-              </span>
-            )}
-          </div>
-
-          {molecule.description && (
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">
-              {molecule.description}
-            </p>
           )}
         </div>
       )}
 
-      {element ? (
-        <div className="space-y-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-slate-950 font-mono text-xl font-bold text-cyan-200">
-                {element.symbol}
-              </div>
+      {/* Mobile backdrop while bottom sheet is open */}
+      <button
+        type="button"
+        aria-label="Dismiss atom inspector"
+        onClick={handleDismiss}
+        tabIndex={isSheetOpen ? 0 : -1}
+        className={`fixed inset-0 z-20 bg-slate-950/60 backdrop-blur-[2px] transition-opacity duration-300 md:hidden ${
+          isSheetOpen
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
+        }`}
+      />
+
+      <aside
+        aria-label="Atom inspector"
+        aria-live="polite"
+        className={`fixed inset-x-0 bottom-0 z-30 max-h-[80vh] w-full overflow-y-auto rounded-t-2xl border border-white/15 bg-slate-900/95 p-4 pb-6 text-slate-100 shadow-2xl backdrop-blur transition-transform duration-300 ease-out md:sticky md:inset-auto md:top-6 md:z-auto md:max-h-none md:w-[280px] md:shrink-0 md:translate-y-0 md:pointer-events-auto md:overflow-visible md:rounded-2xl md:border-white/10 md:bg-slate-900/85 md:p-4 md:shadow-xl ${
+          isSheetOpen
+            ? "pointer-events-auto translate-y-0"
+            : "pointer-events-none translate-y-full"
+        } ${className}`.trim()}
+      >
+        {/* Mobile bottom sheet drag handle */}
+        <div
+          aria-hidden="true"
+          className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 md:hidden"
+        />
+
+        {molecule && (
+          <div className="mb-4 border-b border-white/10 pb-3.5">
+            <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-cyan-300">
-                  Selected Atom
+                <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                  Molecule
                 </p>
-                <h3 className="truncate text-lg font-semibold text-slate-100">
-                  {element.name}
-                </h3>
-                {selectedAtom && selectedAtom !== element.symbol && (
-                  <p className="truncate font-mono text-xs text-slate-400">
-                    Node: {selectedAtom}
-                  </p>
-                )}
+                <h2 className="mt-0.5 truncate text-base font-semibold text-slate-100">
+                  {molecule.name}
+                </h2>
               </div>
+              <span className="shrink-0 rounded-full border border-white/10 bg-slate-800/90 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                {CATEGORY_LABELS[molecule.category]}
+              </span>
             </div>
 
-            {onClear && (
+            <div className="mt-1.5 flex items-center gap-2 text-xs">
+              <span className="font-mono font-medium text-cyan-300">
+                {molecule.formula}
+              </span>
+              {molecule.atoms && molecule.atoms.length > 0 && (
+                <span className="text-slate-400 tabular-nums">
+                  · {molecule.atoms.length} atoms
+                </span>
+              )}
+            </div>
+
+            {molecule.description && (
+              <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                {molecule.description}
+              </p>
+            )}
+          </div>
+        )}
+
+        {element ? (
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-slate-950 font-mono text-xl font-bold text-cyan-200">
+                  {element.symbol}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-cyan-300">
+                    Selected Atom
+                  </p>
+                  <h3 className="truncate text-lg font-semibold text-slate-100">
+                    {element.name}
+                  </h3>
+                  {effectiveAtom && effectiveAtom !== element.symbol && (
+                    <p className="truncate font-mono text-xs text-slate-400">
+                      Node: {effectiveAtom}
+                    </p>
+                  )}
+                </div>
+              </div>
+
               <button
                 type="button"
-                onClick={onClear}
-                aria-label="Clear selected atom"
-                className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/10 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                onClick={handleDismiss}
+                aria-label="Close atom inspector"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 text-slate-300 transition-colors hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
               >
                 <svg
                   aria-hidden="true"
@@ -178,97 +262,97 @@ export default function AtomInspector({
                   <path d="m6 6 12 12" />
                 </svg>
               </button>
-            )}
-          </div>
-
-          <dl className="grid grid-cols-2 gap-2.5 text-xs">
-            <div className="rounded-xl border border-white/10 bg-slate-950/70 p-2.5">
-              <dt className="text-slate-400">Atomic number</dt>
-              <dd className="mt-1 font-mono text-sm font-semibold text-slate-100 tabular-nums">
-                {element.atomicNumber}
-              </dd>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-slate-950/70 p-2.5">
-              <dt className="text-slate-400">Atomic mass</dt>
-              <dd className="mt-1 font-mono text-sm font-semibold text-slate-100 tabular-nums">
-                {element.atomicMass} u
-              </dd>
-            </div>
-
-            <div className="col-span-2 rounded-xl border border-white/10 bg-slate-950/70 p-2.5">
-              <dt className="text-slate-400">Electron configuration</dt>
-              <dd className="mt-1 font-mono text-sm font-medium text-slate-100">
-                {formatElectronConfiguration(element.electronConfiguration)}
-              </dd>
-            </div>
-
-            <div className="col-span-2 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/70 p-2.5">
-              <div>
-                <dt className="text-slate-400">CPK color</dt>
-                <dd className="mt-0.5 font-mono text-xs text-slate-200 uppercase">
-                  {element.cpkColor}
+            <dl className="grid grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-xl border border-white/10 bg-slate-950/70 p-2.5">
+                <dt className="text-slate-400">Atomic number</dt>
+                <dd className="mt-1 font-mono text-sm font-semibold text-slate-100 tabular-nums">
+                  {element.atomicNumber}
                 </dd>
               </div>
-              <span
-                role="img"
-                aria-label={`CPK color swatch ${element.cpkColor}`}
-                className="size-7 shrink-0 rounded-lg border border-white/25 shadow-inner"
-                style={{ backgroundColor: element.cpkColor }}
-              />
-            </div>
-          </dl>
 
-          {educationalDescription && (
-            <div className="rounded-xl border border-cyan-400/15 bg-cyan-500/5 p-3">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-cyan-300">
-                About {element.name}
-              </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-200">
-                {educationalDescription}
-              </p>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-slate-950/40 px-4 py-8 text-center">
-          <div className="mb-3 flex size-10 items-center justify-center rounded-full border border-white/10 bg-slate-800/80 text-cyan-300">
-            <svg
-              aria-hidden="true"
-              className="size-5"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.75"
-              viewBox="0 0 24 24"
-            >
-              <circle cx="12" cy="12" r="2.5" />
-              <ellipse
-                cx="12"
-                cy="12"
-                rx="9"
-                ry="4"
-                transform="rotate(35 12 12)"
-              />
-              <ellipse
-                cx="12"
-                cy="12"
-                rx="9"
-                ry="4"
-                transform="rotate(-35 12 12)"
-              />
-            </svg>
+              <div className="rounded-xl border border-white/10 bg-slate-950/70 p-2.5">
+                <dt className="text-slate-400">Atomic mass</dt>
+                <dd className="mt-1 font-mono text-sm font-semibold text-slate-100 tabular-nums">
+                  {element.atomicMass} u
+                </dd>
+              </div>
+
+              <div className="col-span-2 rounded-xl border border-white/10 bg-slate-950/70 p-2.5">
+                <dt className="text-slate-400">Electron configuration</dt>
+                <dd className="mt-1 font-mono text-sm font-medium text-slate-100">
+                  {formatElectronConfiguration(element.electronConfiguration)}
+                </dd>
+              </div>
+
+              <div className="col-span-2 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/70 p-2.5">
+                <div>
+                  <dt className="text-slate-400">CPK color</dt>
+                  <dd className="mt-0.5 font-mono text-xs uppercase text-slate-200">
+                    {element.cpkColor}
+                  </dd>
+                </div>
+                <span
+                  role="img"
+                  aria-label={`CPK color swatch ${element.cpkColor}`}
+                  className="size-7 shrink-0 rounded-lg border border-white/25 shadow-inner"
+                  style={{ backgroundColor: element.cpkColor }}
+                />
+              </div>
+            </dl>
+
+            {educationalDescription && (
+              <div className="rounded-xl border border-cyan-400/15 bg-cyan-500/5 p-3">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-cyan-300">
+                  About {element.name}
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-200">
+                  {educationalDescription}
+                </p>
+              </div>
+            )}
           </div>
-          <p className="text-sm font-medium text-slate-100">
-            Select an atom to inspect
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-400">
-            Click any atom sphere in the 3D molecule to view its element
-            properties, CPK color, and chemical role.
-          </p>
-        </div>
-      )}
-    </aside>
+        ) : (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-slate-950/40 px-4 py-8 text-center">
+            <div className="mb-3 flex size-10 items-center justify-center rounded-full border border-white/10 bg-slate-800/80 text-cyan-300">
+              <svg
+                aria-hidden="true"
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.75"
+                viewBox="0 0 24 24"
+              >
+                <circle cx="12" cy="12" r="2.5" />
+                <ellipse
+                  cx="12"
+                  cy="12"
+                  rx="9"
+                  ry="4"
+                  transform="rotate(35 12 12)"
+                />
+                <ellipse
+                  cx="12"
+                  cy="12"
+                  rx="9"
+                  ry="4"
+                  transform="rotate(-35 12 12)"
+                />
+              </svg>
+            </div>
+            <p className="text-sm font-medium text-slate-100">
+              Select an atom to inspect
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-400">
+              Click any atom sphere in the 3D molecule to view its element
+              properties, CPK color, and chemical role.
+            </p>
+          </div>
+        )}
+      </aside>
+    </>
   );
 }

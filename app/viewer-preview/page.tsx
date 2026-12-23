@@ -71,6 +71,7 @@ export default function ViewerPreviewPage() {
             <MoleculeCanvas
               modelUrl={selectedMolecule.modelUrl}
               onAtomSelect={handleAtomSelect}
+              selectedAtom={selectedAtom}
             />
           </div>
 
