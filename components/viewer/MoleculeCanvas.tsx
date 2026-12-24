@@ -1,13 +1,22 @@
 "use client";
 
 import { OrbitControls, useGLTF, useProgress } from "@react-three/drei";
-import { Canvas, type ThreeEvent } from "@react-three/fiber";
+import { Canvas, type ThreeEvent, useFrame } from "@react-three/fiber";
 import type { ComponentRef, ReactNode } from "react";
-import { Component, Suspense, useRef } from "react";
+import {
+  Component,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import * as THREE from "three";
 
 type MoleculeCanvasProps = {
   modelUrl: string;
   onAtomSelect: (atomName: string) => void;
+  selectedAtom?: string | null;
 };
 
 type ErrorBoundaryState = {
@@ -17,6 +26,18 @@ type ErrorBoundaryState = {
 type ErrorBoundaryProps = {
   children: ReactNode;
 };
+
+type OriginalMaterialState = {
+  emissive: THREE.Color;
+  emissiveIntensity: number;
+};
+
+type GlowTarget = {
+  center: [number, number, number];
+  radius: number;
+};
+
+const HIGHLIGHT_EMISSIVE = new THREE.Color("#38bdf8");
 
 class ModelErrorBoundary extends Component<
   ErrorBoundaryProps,
@@ -68,21 +89,168 @@ class CanvasErrorBoundary extends Component<
   }
 }
 
-function MoleculeModel({ modelUrl, onAtomSelect }: MoleculeCanvasProps) {
+function AtomGlowHalo({ center, radius }: GlowTarget) {
+  const haloRef = useRef<THREE.Mesh>(null);
+  const materialRef = useRef<THREE.MeshBasicMaterial>(null);
+
+  useFrame(({ clock }) => {
+    const pulse = 1 + Math.sin(clock.elapsedTime * 3.5) * 0.06;
+    if (haloRef.current) {
+      haloRef.current.scale.setScalar(radius * 1.35 * pulse);
+    }
+    if (materialRef.current) {
+      materialRef.current.opacity =
+        0.26 + Math.sin(clock.elapsedTime * 3.5) * 0.06;
+    }
+  });
+
+  return (
+    <mesh
+      ref={haloRef}
+      position={center}
+      scale={radius * 1.35}
+      raycast={() => null}
+    >
+      <sphereGeometry args={[1, 24, 16]} />
+      <meshBasicMaterial
+        ref={materialRef}
+        color="#38bdf8"
+        transparent
+        opacity={0.28}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </mesh>
+  );
+}
+
+function MoleculeModel({
+  modelUrl,
+  onAtomSelect,
+  selectedAtom,
+}: MoleculeCanvasProps) {
   const { scene } = useGLTF(modelUrl);
+  const [glowTarget, setGlowTarget] = useState<GlowTarget | null>(null);
+
+  // Clone the cached GLTF scene and its materials so highlighting one atom
+  // never mutates shared element materials across other atoms or renders.
+  const { clonedScene, originalStates, clonedMaterials } = useMemo(() => {
+    const clone = scene.clone(true);
+    const originals = new WeakMap<THREE.Material, OriginalMaterialState>();
+    const materials: THREE.Material[] = [];
+
+    clone.traverse((obj: THREE.Object3D) => {
+      if (!(obj instanceof THREE.Mesh)) {
+        return;
+      }
+
+      if (Array.isArray(obj.material)) {
+        obj.material = obj.material.map((mat: THREE.Material) => {
+          const clonedMat = mat.clone();
+          materials.push(clonedMat);
+          if (clonedMat instanceof THREE.MeshStandardMaterial) {
+            originals.set(clonedMat, {
+              emissive: clonedMat.emissive.clone(),
+              emissiveIntensity: clonedMat.emissiveIntensity,
+            });
+          }
+          return clonedMat;
+        });
+      } else if (obj.material) {
+        const clonedMat = obj.material.clone();
+        materials.push(clonedMat);
+        if (clonedMat instanceof THREE.MeshStandardMaterial) {
+          originals.set(clonedMat, {
+            emissive: clonedMat.emissive.clone(),
+            emissiveIntensity: clonedMat.emissiveIntensity,
+          });
+        }
+        obj.material = clonedMat;
+      }
+    });
+
+    return {
+      clonedScene: clone,
+      originalStates: originals,
+      clonedMaterials: materials,
+    };
+  }, [scene]);
+
+  useEffect(() => {
+    return () => {
+      for (const material of clonedMaterials) {
+        material.dispose();
+      }
+    };
+  }, [clonedMaterials]);
+
+  useEffect(() => {
+    clonedScene.updateMatrixWorld(true);
+    let matchedMesh: THREE.Mesh | null = null;
+
+    clonedScene.traverse((obj: THREE.Object3D) => {
+      if (!(obj instanceof THREE.Mesh)) {
+        return;
+      }
+
+      const isSelected = Boolean(selectedAtom && obj.name === selectedAtom);
+      if (isSelected) {
+        matchedMesh = obj;
+      }
+
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const mat of mats) {
+        if (!(mat instanceof THREE.MeshStandardMaterial)) {
+          continue;
+        }
+        const original = originalStates.get(mat);
+        if (isSelected) {
+          mat.emissive.copy(HIGHLIGHT_EMISSIVE);
+          mat.emissiveIntensity = 0.75;
+        } else if (original) {
+          mat.emissive.copy(original.emissive);
+          mat.emissiveIntensity = original.emissiveIntensity;
+        }
+        mat.needsUpdate = true;
+      }
+    });
+
+    if (matchedMesh) {
+      const box = new THREE.Box3().setFromObject(matchedMesh);
+      const center = new THREE.Vector3();
+      const size = new THREE.Vector3();
+      box.getCenter(center);
+      box.getSize(size);
+      const radius = Math.max(size.x, size.y, size.z, 0.02) * 0.5;
+      setGlowTarget({
+        center: [center.x, center.y, center.z],
+        radius,
+      });
+    } else {
+      setGlowTarget(null);
+    }
+  }, [clonedScene, originalStates, selectedAtom]);
 
   function handleClick(event: ThreeEvent<MouseEvent>) {
     event.stopPropagation();
     onAtomSelect(event.object.name);
   }
 
-  // biome-ignore lint/a11y/noStaticElementInteractions: React Three Fiber raycasts clicks on 3D scene objects.
-  return <primitive object={scene} onClick={handleClick} dispose={null} />;
+  return (
+    <group>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: React Three Fiber raycasts clicks on 3D scene objects. */}
+      <primitive object={clonedScene} onClick={handleClick} dispose={null} />
+      {glowTarget && (
+        <AtomGlowHalo center={glowTarget.center} radius={glowTarget.radius} />
+      )}
+    </group>
+  );
 }
 
 export default function MoleculeCanvas({
   modelUrl,
   onAtomSelect,
+  selectedAtom,
 }: MoleculeCanvasProps) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const isLoading = useProgress((state) => state.active);
@@ -104,7 +272,11 @@ export default function MoleculeCanvas({
           <directionalLight intensity={0.8} position={[-4, -2, -3]} />
           <Suspense fallback={null}>
             <ModelErrorBoundary key={modelUrl}>
-              <MoleculeModel modelUrl={modelUrl} onAtomSelect={onAtomSelect} />
+              <MoleculeModel
+                modelUrl={modelUrl}
+                onAtomSelect={onAtomSelect}
+                selectedAtom={selectedAtom}
+              />
             </ModelErrorBoundary>
           </Suspense>
           <OrbitControls
