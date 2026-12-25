@@ -1,18 +1,10 @@
-// Type declarations for @google/model-viewer web component.
-// Loaded at runtime via next/script — not imported as an npm package
-// to avoid a Three.js peer dependency conflict.
+import type { ModelViewerElement } from "@google/model-viewer";
+import type { DetailedHTMLProps, HTMLAttributes } from "react";
 
-declare namespace JSX {
-  interface IntrinsicElements {
-    "model-viewer": ModelViewerAttributes;
-  }
-}
-
-interface ModelViewerAttributes
-  extends React.DetailedHTMLProps<
-    React.HTMLAttributes<HTMLElement>,
-    HTMLElement
-  > {
+type ModelViewerAttributes = DetailedHTMLProps<
+  HTMLAttributes<ModelViewerElement>,
+  ModelViewerElement
+> & {
   // Core
   src?: string;
   alt?: string;
@@ -23,6 +15,7 @@ interface ModelViewerAttributes
   "ar-modes"?: string;
   "ar-scale"?: "auto" | "fixed";
   "ar-placement"?: "floor" | "wall";
+  "ios-src"?: string;
 
   // Camera
   "camera-controls"?: boolean | "";
@@ -43,6 +36,7 @@ interface ModelViewerAttributes
   exposure?: number;
   "environment-image"?: string;
   "skybox-image"?: string;
+  scale?: string;
 
   // Loading
   loading?: "auto" | "lazy" | "eager";
@@ -53,4 +47,12 @@ interface ModelViewerAttributes
   onError?: (event: Event) => void;
   "onAr-status"?: (event: CustomEvent) => void;
   "onAr-tracking"?: (event: CustomEvent) => void;
+};
+
+declare module "react" {
+  namespace JSX {
+    interface IntrinsicElements {
+      "model-viewer": ModelViewerAttributes;
+    }
+  }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ARViewer from "@/components/ar/ARViewer";
 import AtomInspector, {
   type InspectorMolecule,
   parseAtomSymbol,
@@ -59,6 +60,10 @@ export default function MoleculeViewer({ molecule }: MoleculeViewerProps) {
           molecule={molecule}
           onClear={() => setSelectedAtom(null)}
         />
+      </div>
+
+      <div className="mt-4">
+        <ARViewer modelUrl={molecule.modelUrl} modelName={molecule.name} />
       </div>
     </>
   );
