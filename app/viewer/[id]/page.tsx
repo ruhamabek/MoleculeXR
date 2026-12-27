@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+
 import { Suspense } from "react";
 import {
   MoleculeViewerFallback,
@@ -39,20 +39,10 @@ export async function generateMetadata({
 
 export default function ViewerPage({ params }: ViewerPageProps) {
   return (
-    <main className="min-h-screen bg-slate-950 p-4 text-slate-100 sm:p-6">
-      <div className="mx-auto max-w-6xl">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 rounded-md text-xs font-medium text-cyan-300 transition-colors hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:text-sm"
-        >
-          <span aria-hidden="true">←</span>
-          Back to library
-        </Link>
-
-        <Suspense fallback={<MoleculeViewerFallback />}>
-          <MoleculeViewerLoader params={params} />
-        </Suspense>
-      </div>
+    <main className="relative isolate h-dvh overflow-hidden bg-slate-950 font-sans text-slate-100">
+      <Suspense fallback={<MoleculeViewerFallback />}>
+        <MoleculeViewerLoader params={params} />
+      </Suspense>
     </main>
   );
 }

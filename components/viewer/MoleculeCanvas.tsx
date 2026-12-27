@@ -16,6 +16,7 @@ import * as THREE from "three";
 type MoleculeCanvasProps = {
   modelUrl: string;
   onAtomSelect: (atomName: string) => void;
+  fullscreen?: boolean;
   selectedAtom?: string | null;
 };
 
@@ -248,6 +249,7 @@ function MoleculeModel({
 }
 
 export default function MoleculeCanvas({
+  fullscreen,
   modelUrl,
   onAtomSelect,
   selectedAtom,
@@ -259,7 +261,13 @@ export default function MoleculeCanvas({
   );
 
   return (
-    <div className="relative h-full min-h-80 w-full overflow-hidden rounded-2xl bg-slate-950">
+    <div
+      className={
+        fullscreen
+          ? "relative h-full bg-radial from-slate-800 via-slate-900 to-slate-950"
+          : "relative h-full min-h-80 w-full overflow-hidden rounded-2xl bg-slate-950"
+      }
+    >
       <CanvasErrorBoundary key={modelUrl}>
         <Canvas
           className="touch-none"
@@ -291,7 +299,7 @@ export default function MoleculeCanvas({
         </Canvas>
 
         <button
-          className="absolute right-4 top-4 z-10 rounded-lg border border-white/10 bg-slate-900/85 px-3 py-2 text-sm font-medium text-slate-100 shadow-lg backdrop-blur transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+          className={`absolute ${fullscreen ? "left-4 top-24" : "right-4 top-4"} z-10 rounded-lg border border-white/10 bg-slate-900/85 px-3 py-2 text-sm font-medium text-slate-100 shadow-lg backdrop-blur transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300`}
           onClick={() => controls.current?.reset()}
           type="button"
         >
