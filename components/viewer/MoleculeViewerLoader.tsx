@@ -9,8 +9,8 @@ type MoleculeViewerLoaderProps = {
 export function MoleculeViewerFallback() {
   return (
     <section aria-busy="true" aria-label="Loading molecule viewer">
-      <div className="m-3 h-16 rounded-2xl bg-slate-900 motion-safe:animate-pulse" />
-      <div className="absolute inset-0 m-auto size-40 rounded-full bg-slate-900 motion-safe:animate-pulse" />
+      <div className="m-3 h-16 rounded-2xl bg-space-900 motion-safe:animate-pulse" />
+      <div className="absolute inset-0 m-auto size-40 rounded-full bg-space-900 motion-safe:animate-pulse" />
     </section>
   );
 }

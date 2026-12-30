@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { Button } from "@/components/ui/Button";
 
 type SearchBarProps = {
   value: string;
@@ -23,7 +24,7 @@ export function SearchBar({
 
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+        className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted"
         fill="none"
         stroke="currentColor"
         strokeLinecap="round"
@@ -43,15 +44,16 @@ export function SearchBar({
         placeholder={placeholder}
         autoComplete="off"
         spellCheck={false}
-        className="w-full rounded-xl border border-white/10 bg-slate-900/80 py-2.5 pl-10 pr-10 text-sm text-slate-100 placeholder:text-slate-500 transition-colors hover:border-white/20 focus-visible:border-cyan-300/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 [&::-webkit-search-cancel-button]:hidden"
+        className="w-full rounded-xl border border-border-subtle bg-space-900/80 py-2.5 pl-10 pr-10 text-sm text-foreground placeholder:text-slate-500 transition-colors duration-200 hover:border-white/20 focus-visible:border-accent-bright/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright [&::-webkit-search-cancel-button]:hidden"
       />
 
       {value.length > 0 && (
-        <button
-          type="button"
+        <Button
+          variant="icon"
+          size="sm"
           onClick={() => onChange("")}
           aria-label="Clear search"
-          className="absolute right-2 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+          className="absolute right-2 top-1/2 -translate-y-1/2 border-transparent bg-transparent"
         >
           <svg
             aria-hidden="true"
@@ -66,7 +68,7 @@ export function SearchBar({
             <path d="M18 6 6 18" />
             <path d="m6 6 12 12" />
           </svg>
-        </button>
+        </Button>
       )}
     </div>
   );

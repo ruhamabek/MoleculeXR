@@ -12,6 +12,8 @@ import {
   useState,
 } from "react";
 import * as THREE from "three";
+import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 type MoleculeCanvasProps = {
   modelUrl: string;
@@ -73,12 +75,12 @@ class CanvasErrorBoundary extends Component<
     if (this.state.hasError) {
       return (
         <div
-          className="absolute inset-0 flex items-center justify-center bg-slate-950 p-6 text-center text-slate-100"
+          className="absolute inset-0 flex items-center justify-center bg-space-950 p-6 text-center text-foreground"
           role="alert"
         >
           <div>
             <p className="font-medium">3D viewer unavailable</p>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-muted">
               The molecule viewer could not be started on this device.
             </p>
           </div>
@@ -264,8 +266,8 @@ export default function MoleculeCanvas({
     <div
       className={
         fullscreen
-          ? "relative h-full bg-radial from-slate-800 via-slate-900 to-slate-950"
-          : "relative h-full min-h-80 w-full overflow-hidden rounded-2xl bg-slate-950"
+          ? "relative h-full bg-radial from-space-800 via-space-900 to-space-950"
+          : "relative h-full min-h-80 w-full overflow-hidden rounded-2xl bg-space-950"
       }
     >
       <CanvasErrorBoundary key={modelUrl}>
@@ -298,34 +300,31 @@ export default function MoleculeCanvas({
           />
         </Canvas>
 
-        <button
-          className={`absolute ${fullscreen ? "left-4 top-24" : "right-4 top-4"} z-10 rounded-lg border border-white/10 bg-slate-900/85 px-3 py-2 text-sm font-medium text-slate-100 shadow-lg backdrop-blur transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300`}
+        <Button
+          variant="ghost"
+          size="md"
+          className={`absolute ${fullscreen ? "left-4 top-24" : "right-4 top-4"} z-10 border-border-subtle bg-space-900/85 text-foreground shadow-lg backdrop-blur hover:border-white/20 hover:bg-space-800`}
           onClick={() => controls.current?.reset()}
-          type="button"
         >
           Reset camera
-        </button>
+        </Button>
 
         {isLoading && !hasModelError && (
           <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-            <output className="flex items-center gap-3 rounded-full border border-white/10 bg-slate-950/90 px-4 py-3 text-sm text-slate-200 shadow-lg">
-              <span
-                aria-hidden="true"
-                className="size-5 animate-spin rounded-full border-2 border-slate-600 border-t-cyan-300"
-              />
-              <span>Loading molecule…</span>
-            </output>
+            <div className="flex items-center rounded-full border border-border-subtle bg-space-950/90 px-4 py-3 shadow-lg backdrop-blur-sm">
+              <Spinner label="Loading molecule…" size="md" />
+            </div>
           </div>
         )}
 
         {hasModelError && (
           <div
-            className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/90 p-6 text-center text-slate-100"
+            className="absolute inset-0 z-20 flex items-center justify-center bg-space-950/90 p-6 text-center text-foreground"
             role="alert"
           >
             <div>
               <p className="font-medium">3D model unavailable</p>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-muted">
                 This molecule could not be loaded.
               </p>
             </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import AtomInspector, { parseAtomSymbol } from "@/components/ui/AtomInspector";
+import { buttonClasses } from "@/components/ui/Button";
 import MoleculeCanvas from "@/components/viewer/MoleculeCanvas";
 import { getElement } from "@/data/elements";
 import { molecules } from "@/data/molecules";
@@ -23,33 +24,37 @@ export default function ViewerPreviewPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 p-4 text-slate-100 sm:p-6">
+    <main className="mxr-route-transition min-h-screen bg-space-950 p-4 text-foreground sm:p-6">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-md text-xs font-medium text-cyan-300 transition-colors hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:text-sm"
+              className={buttonClasses({
+                variant: "ghost",
+                size: "sm",
+                className: "-ml-2.5",
+              })}
             >
               <span aria-hidden="true">←</span>
               Back to library
             </Link>
-            <h1 className="mt-1 text-2xl font-semibold">
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
               Molecule viewer preview
             </h1>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-muted">
               Drag to rotate, scroll or pinch to zoom, and click an atom to
               inspect its element properties.
             </p>
           </div>
 
           <label
-            className="flex w-fit flex-col gap-1.5 text-sm"
+            className="flex w-fit flex-col gap-1.5 text-sm text-slate-200"
             htmlFor="preview-model"
           >
             Molecule
             <select
-              className="rounded-lg border border-white/10 bg-slate-900 px-3 py-2 text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+              className="rounded-xl border border-border-subtle bg-space-900 px-3 py-2 text-foreground transition-colors hover:border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright"
               id="preview-model"
               onChange={(event) => {
                 setSelectedId(event.currentTarget.value);

@@ -11,6 +11,7 @@ import {
   MoleculeCardSkeleton,
 } from "@/components/library/MoleculeCard";
 import { SearchBar } from "@/components/library/SearchBar";
+import { Button } from "@/components/ui/Button";
 
 const SUBSCRIPT_NORMALIZATION_MAP: Record<string, string> = {
   "₀": "0",
@@ -62,16 +63,16 @@ export function MoleculeLibrarySkeleton() {
   return (
     <section aria-busy="true" aria-label="Loading molecule library">
       <div className="mb-6 flex flex-col gap-4 lg:mb-8 lg:flex-row lg:items-center lg:justify-between">
-        <div className="h-10 w-full animate-pulse rounded-xl bg-slate-900 lg:max-w-md" />
+        <div className="h-10 w-full rounded-xl bg-space-900 motion-safe:animate-pulse lg:max-w-md" />
         <div className="flex flex-wrap gap-2">
-          <div className="h-8 w-16 animate-pulse rounded-full bg-slate-900" />
-          <div className="h-8 w-24 animate-pulse rounded-full bg-slate-900" />
-          <div className="h-8 w-24 animate-pulse rounded-full bg-slate-900" />
-          <div className="h-8 w-24 animate-pulse rounded-full bg-slate-900" />
+          <div className="h-8 w-16 rounded-full bg-space-900 motion-safe:animate-pulse" />
+          <div className="h-8 w-24 rounded-full bg-space-900 motion-safe:animate-pulse" />
+          <div className="h-8 w-24 rounded-full bg-space-900 motion-safe:animate-pulse" />
+          <div className="h-8 w-24 rounded-full bg-space-900 motion-safe:animate-pulse" />
         </div>
       </div>
 
-      <div className="mb-4 h-4 w-40 animate-pulse rounded bg-slate-900" />
+      <div className="mb-4 h-4 w-40 rounded bg-space-900 motion-safe:animate-pulse" />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
         {SKELETON_IDS.map((id) => (
@@ -153,7 +154,7 @@ export function MoleculeLibrary({ molecules }: MoleculeLibraryProps) {
       </div>
 
       <div className="mb-4 flex items-center justify-between gap-3">
-        <p aria-live="polite" className="text-xs text-slate-400 sm:text-sm">
+        <p aria-live="polite" className="text-xs text-muted sm:text-sm">
           Showing{" "}
           <span className="font-medium text-slate-200 tabular-nums">
             {filteredMolecules.length}
@@ -166,16 +167,16 @@ export function MoleculeLibrary({ molecules }: MoleculeLibraryProps) {
         </p>
 
         {hasActiveFilters && (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => {
               setSelectedCategory("all");
               setSearchQuery("");
             }}
-            className="rounded-md px-2 py-1 text-xs font-medium text-cyan-300 transition-colors hover:bg-cyan-400/10 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:text-sm"
           >
             Reset filters
-          </button>
+          </Button>
         )}
       </div>
 
@@ -190,8 +191,8 @@ export function MoleculeLibrary({ molecules }: MoleculeLibraryProps) {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-slate-900/50 px-6 py-16 text-center">
-          <div className="mb-4 flex size-12 items-center justify-center rounded-full border border-white/10 bg-slate-800/80 text-slate-400">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-space-900/50 px-6 py-16 text-center">
+          <div className="mb-4 flex size-12 items-center justify-center rounded-full border border-border-subtle bg-space-800/80 text-muted">
             <svg
               aria-hidden="true"
               className="size-6"
@@ -206,24 +207,25 @@ export function MoleculeLibrary({ molecules }: MoleculeLibraryProps) {
               <path d="m20 20-3.5-3.5" />
             </svg>
           </div>
-          <h2 className="text-base font-semibold text-slate-100 sm:text-lg">
+          <h2 className="text-base font-semibold text-foreground sm:text-lg">
             No molecules match your search
           </h2>
-          <p className="mt-1.5 max-w-sm text-sm text-slate-400">
+          <p className="mt-1.5 max-w-sm text-sm text-muted">
             Try a different name or chemical formula, or switch back to all
             categories.
           </p>
           {hasActiveFilters && (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="md"
               onClick={() => {
                 setSelectedCategory("all");
                 setSearchQuery("");
               }}
-              className="mt-5 rounded-xl border border-cyan-300/40 bg-cyan-400/15 px-4 py-2 text-sm font-medium text-cyan-200 transition-colors hover:bg-cyan-400/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+              className="mt-5 border-accent/40 bg-accent/15 hover:bg-accent/25"
             >
               Clear filters
-            </button>
+            </Button>
           )}
         </div>
       )}
