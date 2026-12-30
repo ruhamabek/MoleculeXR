@@ -38,10 +38,10 @@ export function CategoryFilter({
             type="button"
             aria-pressed={isActive}
             onClick={() => onChange(option.value)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright focus-visible:ring-offset-2 focus-visible:ring-offset-space-950 sm:px-3.5 sm:text-sm ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright focus-visible:ring-offset-2 focus-visible:ring-offset-space-950 sm:px-3.5 sm:text-sm ${
               isActive
-                ? "border-accent/60 bg-accent/15 text-accent-bright"
-                : "border-border-subtle bg-space-900/70 text-slate-300 hover:border-white/20 hover:bg-space-800 hover:text-foreground"
+                ? "border-accent/65 bg-accent/15 text-accent-bright shadow-md shadow-accent/15"
+                : "border-border-subtle bg-space-900/65 text-foreground-muted hover:border-border-strong hover:bg-space-800/90 hover:text-foreground"
             }`}
           >
             <span>{option.label}</span>

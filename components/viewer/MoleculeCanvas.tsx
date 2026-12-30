@@ -40,7 +40,17 @@ type GlowTarget = {
   radius: number;
 };
 
-const HIGHLIGHT_EMISSIVE = new THREE.Color("#38bdf8");
+function getElectricHighlightColor(): THREE.Color {
+  if (typeof window !== "undefined") {
+    const token = getComputedStyle(document.documentElement)
+      .getPropertyValue("--color-electric")
+      .trim();
+    if (token) {
+      return new THREE.Color(token);
+    }
+  }
+  return new THREE.Color("rgb(56, 189, 248)");
+}
 
 class ModelErrorBoundary extends Component<
   ErrorBoundaryProps,
@@ -95,6 +105,7 @@ class CanvasErrorBoundary extends Component<
 function AtomGlowHalo({ center, radius }: GlowTarget) {
   const haloRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.MeshBasicMaterial>(null);
+  const highlightColor = useMemo(() => getElectricHighlightColor(), []);
 
   useFrame(({ clock }) => {
     const pulse = 1 + Math.sin(clock.elapsedTime * 3.5) * 0.06;
@@ -117,7 +128,7 @@ function AtomGlowHalo({ center, radius }: GlowTarget) {
       <sphereGeometry args={[1, 24, 16]} />
       <meshBasicMaterial
         ref={materialRef}
-        color="#38bdf8"
+        color={highlightColor}
         transparent
         opacity={0.28}
         depthWrite={false}
@@ -189,6 +200,7 @@ function MoleculeModel({
 
   useEffect(() => {
     clonedScene.updateMatrixWorld(true);
+    const highlightColor = getElectricHighlightColor();
     let matchedMesh: THREE.Mesh | null = null;
 
     clonedScene.traverse((obj: THREE.Object3D) => {
@@ -208,7 +220,7 @@ function MoleculeModel({
         }
         const original = originalStates.get(mat);
         if (isSelected) {
-          mat.emissive.copy(HIGHLIGHT_EMISSIVE);
+          mat.emissive.copy(highlightColor);
           mat.emissiveIntensity = 0.75;
         } else if (original) {
           mat.emissive.copy(original.emissive);

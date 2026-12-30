@@ -5,11 +5,13 @@ export type BadgeVariant = MoleculeCategory | "accent" | "neutral";
 export type BadgeSize = "sm" | "md";
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  organic: "border-emerald-400/25 bg-emerald-500/15 text-emerald-300",
+  organic:
+    "border-category-organic-border bg-category-organic-tint text-category-organic",
   inorganic: "border-accent/25 bg-accent/15 text-accent-bright",
-  biological: "border-violet-400/25 bg-violet-500/15 text-violet-300",
+  biological:
+    "border-category-biological-border bg-category-biological-tint text-category-biological",
   accent: "border-accent/25 bg-accent/10 text-accent-bright",
-  neutral: "border-border-subtle bg-space-800/90 text-slate-300",
+  neutral: "border-border-subtle bg-space-800/90 text-foreground-muted",
 };
 
 const SIZE_CLASSES: Record<BadgeSize, string> = {

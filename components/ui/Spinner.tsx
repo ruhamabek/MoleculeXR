@@ -18,7 +18,7 @@ export function Spinner({ label, size = "md", className = "" }: SpinnerProps) {
   return (
     <output
       aria-live="polite"
-      className={`inline-flex items-center gap-3 text-sm text-slate-200 ${className}`.trim()}
+      className={`inline-flex items-center gap-3 text-sm text-foreground-soft ${className}`.trim()}
     >
       <span
         aria-hidden="true"

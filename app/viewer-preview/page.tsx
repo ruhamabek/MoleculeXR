@@ -24,7 +24,7 @@ export default function ViewerPreviewPage() {
   }
 
   return (
-    <main className="mxr-route-transition min-h-screen bg-space-950 p-4 text-foreground sm:p-6">
+    <main className="mxr-route-transition mxr-space-backdrop min-h-screen p-4 text-foreground sm:p-6">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -49,12 +49,12 @@ export default function ViewerPreviewPage() {
           </div>
 
           <label
-            className="flex w-fit flex-col gap-1.5 text-sm text-slate-200"
+            className="flex w-fit flex-col gap-1.5 text-sm text-foreground-soft"
             htmlFor="preview-model"
           >
             Molecule
             <select
-              className="rounded-xl border border-border-subtle bg-space-900 px-3 py-2 text-foreground transition-colors hover:border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright"
+              className="rounded-xl border border-border-subtle bg-space-900 px-3 py-2 text-foreground transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright"
               id="preview-model"
               onChange={(event) => {
                 setSelectedId(event.currentTarget.value);

@@ -174,7 +174,7 @@ export default function ARViewerClient({
       )}
 
       {isArSupported && showHowTo && (
-        <div className="flex max-w-sm items-start gap-3 rounded-xl border border-accent/20 bg-space-900 p-3 text-sm text-slate-200 transition-opacity duration-200">
+        <div className="flex max-w-sm items-start gap-3 rounded-xl border border-accent/20 bg-space-900 p-3 text-sm text-foreground-soft transition-opacity duration-200">
           <p className="flex-1">
             Tap “View in AR”, move your phone to find a surface, then tap to
             place the molecule.
@@ -192,7 +192,7 @@ export default function ARViewerClient({
       )}
 
       {arMessage && (
-        <p aria-live="polite" className="text-sm text-slate-300">
+        <p aria-live="polite" className="text-sm text-foreground-muted">
           {arMessage}
         </p>
       )}

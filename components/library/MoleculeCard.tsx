@@ -26,9 +26,9 @@ export function MoleculeCard({
   return (
     <Link
       href={`/viewer/${molecule.id}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-space-900/75 transition duration-200 hover:-translate-y-0.5 hover:border-accent/45 hover:bg-space-900 hover:shadow-lg hover:shadow-cyan-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright focus-visible:ring-offset-2 focus-visible:ring-offset-space-950"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-space-900/65 shadow-lg shadow-space-950/60 backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-accent/55 hover:bg-space-850/90 hover:shadow-xl hover:shadow-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright focus-visible:ring-offset-2 focus-visible:ring-offset-space-950"
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-space-800/80">
+      <div className="relative aspect-square w-full overflow-hidden border-b border-border-subtle bg-radial from-space-800 via-space-900 to-space-950">
         <Image
           src={molecule.thumbnailUrl}
           alt={`${molecule.name} 3D molecular structure`}
@@ -55,11 +55,11 @@ export function MoleculeCard({
           </p>
         </div>
 
-        <div className="mt-2 flex items-center justify-between text-[11px] text-muted sm:text-xs">
+        <div className="mt-2 flex items-center justify-between text-[11px] text-foreground-muted transition-colors group-hover:text-accent-bright sm:text-xs">
           <span>Explore in 3D</span>
           <svg
             aria-hidden="true"
-            className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-accent-bright sm:size-4"
+            className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 sm:size-4"
             fill="none"
             stroke="currentColor"
             strokeLinecap="round"

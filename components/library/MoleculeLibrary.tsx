@@ -156,11 +156,11 @@ export function MoleculeLibrary({ molecules }: MoleculeLibraryProps) {
       <div className="mb-4 flex items-center justify-between gap-3">
         <p aria-live="polite" className="text-xs text-muted sm:text-sm">
           Showing{" "}
-          <span className="font-medium text-slate-200 tabular-nums">
+          <span className="font-medium text-foreground-soft tabular-nums">
             {filteredMolecules.length}
           </span>{" "}
           of{" "}
-          <span className="font-medium text-slate-200 tabular-nums">
+          <span className="font-medium text-foreground-soft tabular-nums">
             {molecules.length}
           </span>{" "}
           molecules

@@ -36,7 +36,7 @@ export default function MoleculeViewer({ molecule }: MoleculeViewerProps) {
 
   return (
     <>
-      <header className="absolute inset-x-3 top-3 z-30 flex h-16 items-center justify-between gap-2 rounded-2xl border border-border-subtle bg-space-950/80 px-2 shadow-xl backdrop-blur-lg sm:px-4">
+      <header className="absolute inset-x-3 top-3 z-30 flex h-16 items-center justify-between gap-2 rounded-2xl border border-accent/20 bg-space-950/75 px-2 shadow-2xl shadow-accent/10 backdrop-blur-xl sm:px-4">
         <Link
           href="/"
           className={buttonClasses({
@@ -87,7 +87,7 @@ export default function MoleculeViewer({ molecule }: MoleculeViewerProps) {
       </div>
 
       {!selectedAtom && (
-        <p className="pointer-events-none absolute inset-x-0 bottom-28 text-center text-xs text-slate-300 sm:text-sm [@media(max-height:520px)]:hidden">
+        <p className="pointer-events-none absolute inset-x-0 bottom-28 text-center text-xs text-foreground-muted sm:text-sm [@media(max-height:520px)]:hidden">
           Drag to rotate · Pinch or scroll to zoom · Tap an atom
         </p>
       )}
@@ -114,7 +114,7 @@ export default function MoleculeViewer({ molecule }: MoleculeViewerProps) {
           {molecule.formula}
         </p>
         {molecule.description && (
-          <p className="mt-4 leading-relaxed text-slate-300">
+          <p className="mt-4 leading-relaxed text-foreground-muted">
             {molecule.description}
           </p>
         )}
@@ -122,7 +122,7 @@ export default function MoleculeViewer({ molecule }: MoleculeViewerProps) {
           <div className="mt-6 border-t border-border-subtle pt-4">
             <label
               htmlFor="atom-picker"
-              className="text-sm font-medium text-slate-200"
+              className="text-sm font-medium text-foreground-soft"
             >
               Inspect an atom
             </label>

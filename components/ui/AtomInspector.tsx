@@ -131,7 +131,7 @@ export default function AtomInspector({
     : null;
 
   const mobilePlaceholder = hideMobilePlaceholder ? null : (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-space-900/75 px-4 py-3 text-slate-200 md:hidden">
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-space-900/75 px-4 py-3 text-foreground-soft md:hidden">
       <div className="min-w-0">
         <p className="text-sm font-medium text-foreground">
           Select an atom to inspect
@@ -185,7 +185,7 @@ export default function AtomInspector({
           </div>
 
           {molecule.description && (
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+            <p className="mt-2 text-xs leading-relaxed text-foreground-muted">
               {molecule.description}
             </p>
           )}
@@ -196,7 +196,7 @@ export default function AtomInspector({
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-space-950 font-mono text-xl font-bold text-accent-bright">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-accent/35 bg-space-950 font-mono text-xl font-bold text-accent-bright shadow-md shadow-accent/15">
                 {element.symbol}
               </div>
               <div className="min-w-0">
@@ -261,7 +261,7 @@ export default function AtomInspector({
             <div className="col-span-2 flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-space-950/70 p-2.5">
               <div>
                 <dt className="text-muted">CPK color</dt>
-                <dd className="mt-0.5 font-mono text-xs uppercase text-slate-200">
+                <dd className="mt-0.5 font-mono text-xs uppercase text-foreground-soft">
                   {element.cpkColor}
                 </dd>
               </div>
@@ -279,7 +279,7 @@ export default function AtomInspector({
               <p className="text-[11px] font-medium uppercase tracking-wider text-accent-bright">
                 About {element.name}
               </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-200">
+              <p className="mt-1.5 text-xs leading-relaxed text-foreground-soft">
                 {educationalDescription}
               </p>
             </div>

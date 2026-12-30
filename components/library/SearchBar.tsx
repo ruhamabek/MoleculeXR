@@ -44,7 +44,7 @@ export function SearchBar({
         placeholder={placeholder}
         autoComplete="off"
         spellCheck={false}
-        className="w-full rounded-xl border border-border-subtle bg-space-900/80 py-2.5 pl-10 pr-10 text-sm text-foreground placeholder:text-slate-500 transition-colors duration-200 hover:border-white/20 focus-visible:border-accent-bright/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright [&::-webkit-search-cancel-button]:hidden"
+        className="w-full rounded-xl border border-border-subtle bg-space-900/70 py-2.5 pl-10 pr-10 text-sm text-foreground placeholder:text-subtle backdrop-blur-md transition duration-200 hover:border-border-strong focus-visible:border-accent-bright/65 focus-visible:shadow-md focus-visible:shadow-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright [&::-webkit-search-cancel-button]:hidden"
       />
 
       {value.length > 0 && (

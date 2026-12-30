@@ -7,10 +7,10 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent text-space-950 shadow-lg shadow-cyan-950/30 hover:bg-accent-bright active:bg-accent",
+    "bg-accent text-space-950 shadow-lg shadow-accent-deep/25 hover:bg-accent-bright active:bg-accent",
   ghost:
     "border border-transparent bg-transparent text-accent-bright hover:border-accent/25 hover:bg-accent/10",
-  icon: "border border-border-subtle bg-space-900/80 text-slate-300 hover:border-white/20 hover:bg-space-800 hover:text-foreground",
+  icon: "border border-border-subtle bg-space-900/80 text-foreground-muted hover:border-border-strong hover:bg-space-800 hover:text-foreground",
 };
 
 const SIZE_CLASSES: Record<ButtonVariant, Record<ButtonSize, string>> = {
