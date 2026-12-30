@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #020617;
+  --foreground: #f1f5f9;
 }
 
 @theme inline {
@@ -12,15 +13,42 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  /* Science / space dark background & surface palette */
+  --color-space-950: #020617;
+  --color-space-900: #0f172a;
+  --color-space-850: #162033;
+  --color-space-800: #1e293b;
+  --color-surface: #0f172a;
+  --color-surface-elevated: #1e293b;
+  --color-border-subtle: rgb(255 255 255 / 0.1);
+  --color-muted: #94a3b8;
+
+  /* Interactive electric blue & cyan accents */
+  --color-accent: #22d3ee;
+  --color-accent-bright: #67e8f9;
+  --color-accent-deep: #0891b2;
+  --color-electric: #38bdf8;
+  --color-electric-glow: #0ea5e9;
+
+  /* CPK atom colors (synced with data/elements.ts) */
+  --color-cpk-h: #ffffff;
+  --color-cpk-c: #909090;
+  --color-cpk-n: #3050f8;
+  --color-cpk-o: #ff0d0d;
+  --color-cpk-p: #ff8000;
+  --color-cpk-s: #ffff30;
+  --color-cpk-na: #ab5cf2;
+  --color-cpk-cl: #1ff01f;
+  --color-cpk-ca: #3dff00;
+  --color-cpk-f: #90e050;
+  --color-cpk-br: #a62929;
+  --color-cpk-i: #940094;
+  --color-cpk-fe: #e06633;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
