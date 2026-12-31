@@ -39,7 +39,7 @@ export async function generateMetadata({
 
 export default function ViewerPage({ params }: ViewerPageProps) {
   return (
-    <main className="relative isolate h-dvh overflow-hidden bg-slate-950 font-sans text-slate-100">
+    <main className="mxr-route-transition relative isolate h-dvh overflow-hidden bg-space-950 font-sans text-foreground">
       <Suspense fallback={<MoleculeViewerFallback />}>
         <MoleculeViewerLoader params={params} />
       </Suspense>

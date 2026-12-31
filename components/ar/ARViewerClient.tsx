@@ -3,6 +3,8 @@
 import type { ModelViewerElement } from "@google/model-viewer";
 import "@google/model-viewer";
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 type ARViewerClientProps = {
   modelUrl: string;
@@ -156,40 +158,41 @@ export default function ARViewerClient({
       />
 
       {isArSupported === true ? (
-        <button
-          className="rounded-xl bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-950/30 transition-colors hover:bg-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-          onClick={handleViewInAR}
-          type="button"
-        >
+        <Button variant="primary" size="lg" onClick={handleViewInAR}>
           View in AR
-        </button>
+        </Button>
       ) : isArSupported === false ? (
-        <output className="text-sm text-slate-400">
+        <output className="text-sm text-muted">
           AR requires a compatible mobile device and an HTTPS connection.
         </output>
       ) : (
-        <output className="text-sm text-slate-400">Checking AR support…</output>
+        <Spinner
+          label="Checking AR support…"
+          size="sm"
+          className="text-muted"
+        />
       )}
 
       {isArSupported && showHowTo && (
-        <div className="flex max-w-sm items-start gap-3 rounded-xl border border-cyan-300/20 bg-slate-900 p-3 text-sm text-slate-200">
+        <div className="flex max-w-sm items-start gap-3 rounded-xl border border-accent/20 bg-space-900 p-3 text-sm text-foreground-soft transition-opacity duration-200">
           <p className="flex-1">
             Tap “View in AR”, move your phone to find a surface, then tap to
             place the molecule.
           </p>
-          <button
+          <Button
+            variant="icon"
+            size="sm"
             aria-label="Dismiss AR instructions"
-            className="rounded p-1 text-slate-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+            className="border-transparent bg-transparent"
             onClick={dismissHowTo}
-            type="button"
           >
             ×
-          </button>
+          </Button>
         </div>
       )}
 
       {arMessage && (
-        <p aria-live="polite" className="text-sm text-slate-300">
+        <p aria-live="polite" className="text-sm text-foreground-muted">
           {arMessage}
         </p>
       )}

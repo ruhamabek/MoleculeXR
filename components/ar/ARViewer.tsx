@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { Spinner } from "@/components/ui/Spinner";
 
 type ARViewerProps = {
   modelUrl: string;
@@ -10,7 +11,7 @@ type ARViewerProps = {
 const ARViewerClient = dynamic(() => import("@/components/ar/ARViewerClient"), {
   ssr: false,
   loading: () => (
-    <output className="text-sm text-slate-400">Preparing AR support…</output>
+    <Spinner label="Preparing AR support…" size="sm" className="text-muted" />
   ),
 });
 
